@@ -5,7 +5,7 @@ import { plain } from '../parse';
 import { engraved, isFlat, mix, newCanvas, rgb, rgba, settle, shade, wax, type Pt } from '../paper';
 import { field, hills, ridge, type Field } from '../relief';
 import { between, rng, type Rng } from '../rng';
-import { flow, font, line, paintFlow, put, rows, type Ctx, type Look } from '../text';
+import { across, flow, font, line, paintFlow, put, rows, type Ctx, type Look } from '../text';
 import { foil, scaleOf } from '../things';
 
 type Tint = readonly [number, number, number];
@@ -285,7 +285,7 @@ export const scroll: Style = {
 		const [capFace, weight] = cap === 'Q' ? ['HM Almendra', 700] as const : ['HM Uncial', 400] as const; // the uncial Q looks like a small q
 		m.font = font(capFace, capSize, weight); let B = m.measureText(cap); const tall = B.actualBoundingBoxAscent + B.actualBoundingBoxDescent, capH = L.lead! * 2.82; if (tall > capH - 13) { capSize *= (capH - 13) / tall; m.font = font(capFace, capSize, weight); B = m.measureText(cap); }
 		const capW = Math.max(B.width + 11, L.lead! * 2), rise = (capH + B.actualBoundingBoxAscent - B.actualBoundingBoxDescent) / 2, room = col - capW - 12; m.font = font(L.family, L.size, 700);
-		if (m.measureText(start).width < room * 1.25 || start.split(/\s+/).some((w) => m.measureText(w).width > room)) cap = '';
+		if (across(m, start) < room * 1.25 || start.split(/\s+/).some((w) => across(m, w) > room)) cap = '';
 		if (cap && first) first.runs = first.runs.map((x, i) => (i === 0 ? { ...x, t: x.t.slice(1) } : x));
 		const fl = flow(m, bs, L, col, H.seed, cap ? { drop: { w: capW + 12, lines: 3 } } : {});
 		const shake = rng(H.seed + ':pen'); for (const l of fl.lines) {

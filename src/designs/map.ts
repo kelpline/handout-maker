@@ -6,7 +6,7 @@ import type { Cut } from '../pdf';
 import { keep as kept } from '../keep';
 import { field, hills, mask, soften, type Field } from '../relief';
 import { between, rng, type Rng } from '../rng';
-import { flow, letters, line, paintFlow, rows, font, type Ctx, type Flow, type Look } from '../text';
+import { across, flow, letters, line, paintFlow, rows, font, type Ctx, type Flow, type Look } from '../text';
 
 /* ---------- the pen ---------- */
 
@@ -339,7 +339,7 @@ const extent = (q: Flow) => { let a = Infinity, b = -Infinity; for (const l of q
 /** Writes a name in as few lines as it takes, in the middle, to the left and to the right. */
 function tag(m: Ctx, p: Place, L: Look, seed: string): Named {
 	const n = p.name.reduce((a, q) => a + q.t.length, 0), wide = L.size * (n > 70 ? 13 : n > 34 ? 9.5 : 7.4), A: Block[] = [{ k: 'p', runs: p.name }], small: Look = { ...L, size: L.size * 0.84, lead: L.lead! * 0.86 };
-	let w = wide; const full = flow(m, A, L, w, seed).lines.length; m.font = font(L.family, L.size); const word = Math.max(...p.name.flatMap((q) => q.t.split(/\s+/)).map((t) => m.measureText(t).width)) + 5;
+	let w = wide; const full = flow(m, A, L, w, seed).lines.length; m.font = font(L.family, L.size); const word = Math.max(...p.name.flatMap((q) => q.t.split(/\s+/)).map((t) => across(m, t))) + 5;
 	if (full > 1 && word < wide) for (let lo = Math.max(word, wide * 0.4), hi = wide, i = 0; i < 7; i++) { const mid = (lo + hi) / 2; if (flow(m, A, L, mid, seed).lines.length > full) lo = mid; else { hi = mid; w = mid; } }
 	return { ...p, tags: (['center', 'left', 'right'] as const).map((align) => {
 		const q = flow(m, A, { ...L, align }, w, seed), g = p.more.length ? flow(m, [{ k: 'p', runs: p.more }], { ...small, align }, Math.max(w, L.size * 9), seed + 'm') : null, [a, b] = extent(q), [c, d] = g ? extent(g) : [a, b], dx = g ? (align === 'center' ? (g.w - q.w) / 2 : align === 'right' ? g.w - q.w : 0) : 0;
@@ -513,7 +513,7 @@ function banner(P: Pen, x: number, y: number, w: number, h: number, T: ReturnTyp
 	for (const s of [-1, 1]) for (let i = 0; i < 8; i++) { const d = 1.6 + i * between(r, 1.6, 2.1), t = s > 0 ? 1 - d / w : d / w; tick(P, x + t * w, y + arch(t) + (i % 2 ? h - 4 : 4), x + t * w, y + arch(t) + (i % 2 ? h * between(r, 0.6, 0.82) : h * between(r, 0.18, 0.4)), 0.6); }
 	c.fill();
 	c.font = font(T.family, T.size, T.weight); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = col;
-	T.rows.forEach((t, i) => { const ch = letters(t), base = y + (h - T.extra) / 2 + T.size * 0.29 + i * T.lead; let at = -c.measureText(t).width / 2; for (const q of ch) { const z = c.measureText(q).width, u = 0.5 + (at + z / 2) / w; c.save(); c.translate(x + u * w, base + arch(u)); c.rotate((4 * sag * (2 * u - 1)) / w); c.fillText(q, 0, 0); c.restore(); at += z; } });
+	T.rows.forEach((t, i) => { const ch = letters(t), base = y + (h - T.extra) / 2 + T.size * 0.29 + i * T.lead; let at = -across(c, t) / 2; for (const q of ch) { const z = across(c, q), u = 0.5 + (at + z / 2) / w; c.save(); c.translate(x + u * w, base + arch(u)); c.rotate((4 * sag * (2 * u - 1)) / w); c.fillText(q, 0, 0); c.restore(); at += z; } });
 }
 /** A compass rose: long and short points, each with its dark side. */
 function rose(P: Pen, x: number, y: number, R: number, col: string) {
@@ -594,7 +594,7 @@ export const map: Style = {
 		const W = 704, I = 38, w = W - I * 2, s = zoom(H), col = ink(H), hd = hand(H, 'old'), k0 = hd.family === 'HM Hand Old' ? 0.82 : 0.76, { list, rest } = read(H), n = list.length;
 		const LL = look(H, { family: hd.family, size: hd.size * k0, lead: hd.size * k0 * (hd.family === 'HM Hand Old' ? 1.36 : 1.06), color: col }), NL = look(H, { family: hd.family, size: hd.size * k0 * 0.96, lead: hd.size * k0 * (hd.family === 'HM Hand Old' ? 1.5 : 1.12), color: col, wobble: 0.8, hFamily: hd.family, hWeight: 400, sigFamily: hd.family, para: 5 });
 		const title = f(H, 'title'), sign = f(H, 'sign'), T = rows(m, title, 'HM Pirata', w * 0.44, 38, { floor: 0.72, lead: 0.98 }), S = rows(m, sign, hd.family, w * 0.44, hd.size * k0 * 0.86, { floor: 0.85, lead: hd.family === 'HM Hand Old' ? 1.4 : 1.1 }), Q0 = rows(m, f(H, 'scale', 'Leagues'), 'HM Fell', 122, 13.5, { floor: 0.85, lead: 1.05 });
-		m.font = font(T.family, T.size); const tw = title ? Math.max(...T.rows.map((t) => m.measureText(t).width)) + 46 : 0, th = title ? T.size * 0.84 + T.extra + 18 : 0;
+		m.font = font(T.family, T.size); const tw = title ? Math.max(...T.rows.map((t) => across(m, t))) + 46 : 0, th = title ? T.size * 0.84 + T.extra + 18 : 0;
 		// The note goes in a corner if it is short, and under the map if it is not.
 		let note = flow(m, rest, NL, 214, H.seed + 'n'); if (note.h > 104) note = flow(m, rest, NL, 246, H.seed + 'n'); const tucked = !!rest.length && note.h <= 150 * Math.max(1, s), TL: Look = look(H, { ...hd, color: col, wobble: 1, hFamily: hd.family, hWeight: 400, sigFamily: hd.family }), below = rest.length && !tucked ? flow(m, rest, TL, W - 116, H.seed + 'n') : null, [na, nb] = extent(note);
 		const kind = /^isles?$|islands/i.test(f(H, 'land')) ? 'islands' : /coast|shore|land$/i.test(f(H, 'land')) && !/island/i.test(f(H, 'land')) ? 'coast' : 'island', r0 = rng(H.seed + ':plan'), flip = r0() < 0.5 ? 1 : -1, sea = f(H, 'sea', 'both').toLowerCase(), few = n <= 11;
@@ -605,7 +605,7 @@ export const map: Style = {
 		for (let go = 0; go < 9; go++) {
 			// The corners: the title, the note, the compass and whatever swims take one each.
 			const keep: { [k: string]: Box } = {}, corner = (name: string, a: number, b: number, cx: number, cy: number, pad = 4) => { keep[name] = [cx < 0 ? pad : w - a - pad, cy < 0 ? pad : h - b - pad, cx < 0 ? a + pad : w - pad, cy < 0 ? b + pad : h - pad]; };
-			if (title || sign) corner('title', step(Math.max(tw + 66, sign ? S.rows.reduce((a, t) => { m.font = font(S.family, S.size); return Math.max(a, m.measureText(t).width); }, 0) + 24 : 0), 24), th + 22 + (sign ? S.lead + S.extra + 2 : 0), -flip, -1);
+			if (title || sign) corner('title', step(Math.max(tw + 66, sign ? S.rows.reduce((a, t) => { m.font = font(S.family, S.size); return Math.max(a, across(m, t)); }, 0) + 24 : 0), 24), th + 22 + (sign ? S.lead + S.extra + 2 : 0), -flip, -1);
 			if (has(f(H, 'compass', 'yes'))) corner('compass', 122, 128, -flip, 1); if (has(f(H, 'scale', 'Leagues'))) { const x = keep.compass ? (flip > 0 ? 134 : w - 134 - 124) : flip > 0 ? 6 : w - 130; keep.scale = [x, h - 40 - Q0.extra, x + 124, h - 4]; }
 			if (tucked) corner('note', step(nb - na + 18, 24), step(note.h + 12, 20), flip, 1); const beast = few && !/^(ship|no|none|off)$/.test(sea) && !list.some((p) => p.kind === 'beast'); if (beast && kind !== 'coast') corner('beast', 136, 66, flip, -1, 10);
 			const L = raise(w, h, kind, flip, Object.values(keep).filter((b) => kind !== 'coast' || b !== keep.note), H.seed + (go > 3 ? go : '')), got = arrange(L, named, Object.values(keep), H.seed, n > 40 ? 60 : n > 16 ? 110 : 190); plan = { L, spots: got.spots, keep, h };

@@ -5,7 +5,7 @@ import { plain, type Block } from '../parse';
 import { dots, keep } from '../keep';
 import { field, hills, mask, soften, solid, type Field } from '../relief';
 import { between, rng, type Rng } from '../rng';
-import { columns, flow, font, letters, paintFlow, put, rows, type Ctx, type Flow, type Look } from '../text';
+import { across, columns, flow, font, letters, paintFlow, put, rows, type Ctx, type Flow, type Look } from '../text';
 
 type V3 = readonly [number, number, number];
 const STEP = 4, TILT = 0.115; // heights to a unit, and how far the eye looks down on the bottle
@@ -280,7 +280,7 @@ function print(H: Handout, m: Ctx, w: number, s: number) {
 		put(c, T, x, y1 + T.size * 0.8, INKY, { align: 'center' }); if (kind) put(c, K, x, y2 + 11.5 * z, RED, { align: 'center' });
 		flourish(c, pad + iw * 0.12, y3 + 6 * z, iw * 0.76, INKY, 0.9 * z);
 		cols.forEach((q, i) => paintFlow(c, q, pad + i * (cw + gap), y4, L)); if (two) { c.fillStyle = rgba(INKY, 0.5); c.fillRect(x - 0.4, y4 + 3, 0.8, fh - 6); }
-		if (X.rows[0]) { c.font = font(X.family, X.size); const bw = Math.min(iw, Math.max(...X.rows.map((t) => c.measureText(t).width + (letters(t).length - 1) * X.track * X.size)) + 22 * z); c.fillStyle = RED; c.fillRect(x - bw / 2, y5, bw, 21 * z + X.extra); c.globalCompositeOperation = 'source-over'; put(c, X, x, y5 + 10.5 * z + X.size * 0.36, '#f3e6c8', { align: 'center' }); c.globalCompositeOperation = 'multiply'; }
+		if (X.rows[0]) { c.font = font(X.family, X.size); const bw = Math.min(iw, Math.max(...X.rows.map((t) => across(c, t) + (letters(t).length - 1) * X.track * X.size)) + 22 * z); c.fillStyle = RED; c.fillRect(x - bw / 2, y5, bw, 21 * z + X.extra); c.globalCompositeOperation = 'source-over'; put(c, X, x, y5 + 10.5 * z + X.size * 0.36, '#f3e6c8', { align: 'center' }); c.globalCompositeOperation = 'multiply'; }
 		if (from) put(c, B, x, y6 + 11 * z, INKY, { align: 'center' });
 	};
 	return { w, h, cols, top: y4, paint };

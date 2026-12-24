@@ -17,8 +17,18 @@ export interface Line { y: number; h: number; items: Item[]; rule?: boolean; las
 /** `drop` is where a painted first letter starts, when the text has one. */
 export interface Flow { lines: Line[]; h: number; w: number; drop?: number }
 
-const FALLBACK = '"Noto Serif", Georgia, serif';
+const FALLBACK = '"HM Runic", "Noto Serif", Georgia, serif'; // ours holds runes and nothing else
 export const font = (family: string, size: number, weight = 400, italic = false) => `${italic ? 'italic ' : ''}${weight} ${size}px "${family}", ${FALLBACK}`;
+
+/** How wide the runes from U+16A0 on are in our own font, in thousandths of its size. */
+const RUNIC = '681 706 684 599 684 684 525 525 396 589 589 556 505 396 402 517 519 501 334 445 569 569 589 586 644 439 731 731 513 327 508 396 508 285 327 512 487 519 402 508 459 607 381 653 285 327 519 513 403 424 509 402 550 517 736 754 662 352 397 429 531 588 731 582 633 513 633 607 686 731 662 285 519 439 765'.split(' ').map(Number);
+let blind: boolean | undefined;
+/** How wide a text is in the lettering `m` has now. WebKit draws runes but can measure them as nothing, so there their widths come from the list. */
+export function across(m: Ctx, t: string): number {
+	const w = m.measureText(t).width, r = t.match(/[\u16a0-\u16ea]/g); if (!r) return w;
+	if (blind === undefined) { const was = m.font; m.font = font('HM Runic', 100); blind = m.measureText('\u16a0').width < 1; m.font = was; }
+	return blind ? w + (r.reduce((a, q) => a + RUNIC[q.charCodeAt(0) - 0x16a0]!, 0) / 1000) * (parseFloat(/([\d.]+)px/.exec(m.font)?.[1] ?? '') || 0) : w;
+}
 
 const seg = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : null;
 /** Letters as a reader counts them, so an accent never leaves its letter. */
@@ -36,18 +46,18 @@ function words(m: Ctx, runs: Run[], L: Look, family: string, size: number, weigh
 		for (const p of parts) {
 			if (p === '') continue;
 			if (p === '\n') { out.push({ t: '', run, w: 0, font: f, glue: false, br: true }); glue = false; continue; }
-			if (/^\s+$/.test(p)) { out.push({ t: ' ', run, w: Math.max(m.measureText(' ').width, size * (L.wobble ? 0.42 : 0.2)), font: f, glue: false }); glue = false; continue; }
-			let w = m.measureText(p).width;
+			if (/^\s+$/.test(p)) { out.push({ t: ' ', run, w: Math.max(across(m, ' '), size * (L.wobble ? 0.42 : 0.2)), font: f, glue: false }); glue = false; continue; }
+			let w = across(m, p);
 			if (w <= width) { out.push({ t: p, run, w, font: f, glue }); glue = true; continue; }
 			let part = '';
 			for (const ch of letters(p)) {
-				if (part && m.measureText(part + ch).width > width) {
+				if (part && across(m, part + ch) > width) {
 					const back = /^[\p{Pe}\p{Pf}\p{Po}]/u.test(ch) ? letters(part).pop()! : '', cut = back.length < part.length ? back.length : 0, t = part.slice(0, part.length - cut);
-					w = m.measureText(t).width; out.push({ t, run, w, font: f, glue: false }); part = part.slice(part.length - cut);
+					w = across(m, t); out.push({ t, run, w, font: f, glue: false }); part = part.slice(part.length - cut);
 				}
 				part += ch;
 			}
-			if (part) out.push({ t: part, run, w: m.measureText(part).width, font: f, glue: false });
+			if (part) out.push({ t: part, run, w: across(m, part), font: f, glue: false });
 			glue = true;
 		}
 	}
@@ -99,7 +109,7 @@ export function flow(m: Ctx, bs: Block[], L: Look, width: number, seed: string, 
 			let a = n, z = n;
 			while (a > 0 && bs[a - 1]!.k === 'li') a--;
 			while (z < bs.length && bs[z]!.k === 'li') z++;
-			for (const q of bs.slice(a, z)) inset = Math.max(inset, m.measureText(mark(q)).width + L.size * 0.4);
+			for (const q of bs.slice(a, z)) inset = Math.max(inset, across(m, mark(q)) + L.size * 0.4);
 		}
 		const runs = b.k === 'li' && !hang ? [{ t: mark(b) + '\u00a0' }, ...b.runs] : b.runs, from = y;
 		const drop = first && b.k === 'p' && opt.drop ? opt.drop : undefined, back = !drop && /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/.test(/\p{L}/u.exec(b.runs.map((q) => q.t).join(''))?.[0] ?? '');
@@ -121,7 +131,7 @@ export function flow(m: Ctx, bs: Block[], L: Look, width: number, seed: string, 
 			if (k === 0 && hang) {
 				const f = font(fam, size, wt), t = mark(b);
 				m.font = f;
-				const mw = m.measureText(t).width;
+				const mw = across(m, t);
 				items.push({ t, x: Math.max(0, inset - mw - L.size * 0.35), y: base, w: mw, font: f, size, color: L.color, run: { t }, rot: 0, dy: 0, a: 1 });
 			}
 			for (const q of ln.ws) {
@@ -202,7 +212,7 @@ export function columns(f: Flow, n: number): Flow[] {
 /** One line of display type, sized to fit a width. */
 export function fit(m: Ctx, t: string, family: string, width: number, max: number, min = 9, weight = 400, track = 0): number {
 	m.font = font(family, 100, weight);
-	const w = m.measureText(t).width / 100;
+	const w = across(m, t) / 100;
 	const n = Math.max(0, t.length - 1) * track;
 	return Math.max(min, Math.min(max, width / Math.max(0.01, w + n)));
 }
@@ -215,7 +225,7 @@ export interface Rows { size: number; rows: string[]; lead: number; extra: numbe
 export function rows(m: Ctx, t: string, family: string, width: number, max: number, o: { floor?: number; weight?: number; track?: number; italic?: boolean; lead?: number } = {}): Rows {
 	const weight = o.weight ?? 400, track = o.track ?? 0, italic = !!o.italic, low = max * (o.floor ?? 0.6), clean = t.replace(/\s+/g, ' ').trim();
 	m.font = font(family, 100, weight, italic);
-	const wide = (s: string) => m.measureText(s).width / 100 + Math.max(0, letters(s).length - 1) * track;
+	const wide = (s: string) => across(m, s) / 100 + Math.max(0, letters(s).length - 1) * track;
 	const pack = (ws: string[], gap: string, cap: number) => { const out: string[] = []; for (const w of ws) { const last = out[out.length - 1]; if (last !== undefined && wide(last + gap + w) <= cap) out[out.length - 1] = last + gap + w; else out.push(w); } return out; };
 	const split = (ws: string[], gap: string, n: number): string[] => {
 		let lo = Math.max(...ws.map(wide)), hi = wide(ws.join(gap)) + 0.01;
@@ -246,7 +256,7 @@ export function line(c: Ctx, t: string, x: number, y: number, family: string, si
 	c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillStyle = color;
 	const gap = (o.track ?? 0) * size;
 	const chars = gap || o.rough ? letters(t) : [t];
-	const ws = chars.map((ch) => c.measureText(ch).width);
+	const ws = chars.map((ch) => across(c, ch));
 	const w = ws.reduce((a, b) => a + b, 0) + gap * (chars.length - 1);
 	let at = o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x;
 	chars.forEach((ch, i) => { c.fillText(ch, at, y + (o.rough ? between(o.rough, -0.02, 0.02) * size : 0)); at += ws[i]! + gap; });

@@ -3,7 +3,7 @@ import { body, f, gaps, hand, has, ink, look, M, num, picture, tint, up, waxOf, 
 import { barred, blocks, curly, hide, plain, shown, stops } from './parse';
 import type { Cut } from './pdf';
 import { between, pick, rng, type Rng } from './rng';
-import { columns, endOf, fit, flow, font, letters, line, paintFlow, paintItem, put, rows, type Ctx, type Look } from './text';
+import { across, columns, endOf, fit, flow, font, letters, line, paintFlow, paintItem, put, rows, type Ctx, type Look } from './text';
 import { blob, box, corner, duotone, edge, emblem, flourish, mix, nail, newCanvas, path, rgba, setFlat, settle, sheet, splat, stamp, wax, type Pt } from './paper';
 import { chalk, foil, frame, glass, medal, photo as print, ribbon, shell, slab, spill, sunk, wire } from './things';
 import { badge } from './designs/badge';
@@ -269,7 +269,7 @@ const dossier: Style = {
 		const W = 600, pad = 64, I = '#25221f', L = look(H, { family: 'HM Type', size: 16, lead: 24, color: I, wobble: 0.45, hFamily: 'HM Type', hSize: 18, hWeight: 400, sigFamily: 'HM Sign', sigSize: 44 });
 		const photo = H.fields.image !== undefined || !!H.pic, wide = photo ? 290 : W - pad * 2, T = rows(m, up(f(H, 'title', 'Report')), 'HM Type', wide, 25, { floor: 0.7, track: 0.05 }); let at = pad + 34 + T.extra;
 		const lines = ([['FILE', f(H, 'file')], ['SUBJECT', f(H, 'subject')], ['DATE', f(H, 'date')]] as const).filter((q) => q[1]).map(([a, b]) => { const R = rows(m, b, 'HM Type', wide - 84, 15, { floor: 0.85, lead: 1.25 }), y = at; at += 26 + R.extra; return { a, R, y }; });
-		const fl = flow(m, body(H), L, W - pad * 2, H.seed), y1 = at + 20, top = photo ? Math.max(y1, 236) : y1, h = Math.max(520, top + fl.h + 110), st = up(f(H, 'stamp', 'CONFIDENTIAL')), ss = fit(m, st, 'HM Gothic', W * 0.6, 40, 5, 400, 0.06), sw = (m.font = font('HM Gothic', ss), m.measureText(st).width) + letters(st).length * ss * 0.06 + ss;
+		const fl = flow(m, body(H), L, W - pad * 2, H.seed), y1 = at + 20, top = photo ? Math.max(y1, 236) : y1, h = Math.max(520, top + fl.h + 110), st = up(f(H, 'stamp', 'CONFIDENTIAL')), ss = fit(m, st, 'HM Gothic', W * 0.6, 40, 5, 400, 0.06), sw = (m.font = font('HM Gothic', ss), across(m, st)) + letters(st).length * ss * 0.06 + ss;
 		return { w: W + M * 2, h: h + M * 2, cuts: gaps({ top: M + top, f: fl }), paint: (c, k) => {
 			const r = rng(H.seed), p = path(edge(W, h, r, { amp: 0.8, fine: 0.4 }), M, M), x = M + pad;
 			sheet(c, p, M, M, W, h, H.seed, { base: '#ece5d0', dark: '#94835c', light: '#fffdf0', mottle: 0.6, rings: 1, crumple: 0.1, folds: { h: [0.5], a: 0.5 }, stains: 1 });
@@ -328,7 +328,7 @@ const menu: Style = {
 		const title = f(H, 'title', 'The Tavern'), under = f(H, 'under'), foot = f(H, 'foot'), T = rows(m, title, 'HM Pirata', inner + 10, 58, { floor: 0.6, lead: 1 }), U = rows(m, under, 'HM Hand Plain', inner, 22, { floor: 0.8, lead: 1 }), ft = rows(m, foot, 'HM Hand Plain', inner, 21, { floor: 0.8, lead: 1 });
 		type Row = { h: number; draw: (c: Ctx, y: number, r: Rng) => void }; const list: Row[] = [];
 		for (const b of body(H)) {
-			const t = plain(b.runs), q = b.k === 'li' ? /^(.*?)\s*:\s+(.+)$/.exec(t) : null, part = (z: number) => { let n = 0; return b.runs.map((r) => { const c = { ...r, t: r.t.slice(0, Math.max(0, z - n)) }; n += r.t.length; return c; }).filter((r) => r.t); }, marked = (z: number) => { let n = 0; return b.runs.some((r) => { n += r.t.length; return n > z && !!(r.s || r.x || r.h || r.u); }); }, pw = q ? (m.font = font(L.family, L.size, 700), m.measureText(q[2]!).width) : 0;
+			const t = plain(b.runs), q = b.k === 'li' ? /^(.*?)\s*:\s+(.+)$/.exec(t) : null, part = (z: number) => { let n = 0; return b.runs.map((r) => { const c = { ...r, t: r.t.slice(0, Math.max(0, z - n)) }; n += r.t.length; return c; }).filter((r) => r.t); }, marked = (z: number) => { let n = 0; return b.runs.some((r) => { n += r.t.length; return n > z && !!(r.s || r.x || r.h || r.u); }); }, pw = q ? (m.font = font(L.family, L.size, 700), across(m, q[2]!)) : 0;
 			if (q && pw < inner * 0.42 && !marked(t.length - q[2]!.length)) { const nm = flow(m, [{ k: 'p', runs: part(q[1]!.length) }], { ...L, align: 'left' }, inner - pw - 24, H.seed); list.push({ h: nm.h + 3, draw: (c, y, r) => { paintFlow(c, nm, M + pad, y, L); const e = nm.lines[nm.lines.length - 1]!, z = e.items[e.items.length - 1], x0 = M + pad + (z ? z.x + z.w : 0) + 8, base = y + e.y + L.lead! * 0.5 + L.size * 0.33; c.fillStyle = rgba(I, 0.55); for (let x = x0; x < M + W - pad - pw - 8; x += 7) { c.beginPath(); c.arc(x, base - 2 + between(r, -0.6, 0.6), 0.95, 0, 6.29); c.fill(); } line(c, q[2]!, M + W - pad, base, L.family, L.size, '#f2cf7a', { align: 'right', weight: 700 }); } }); }
 			else { const fl = flow(m, [b], b.k === 'li' ? { ...L, align: 'left' } : L, inner, H.seed), pre = b.k === 'h' && list.length ? 16 : b.k === 'p' && list.length ? 8 : 0; list.push({ h: fl.h + pre + 4, draw: (c, y) => paintFlow(c, fl, M + pad, y + pre, L) }); }
 		}
@@ -383,7 +383,7 @@ const ransom: Style = {
 		type Cut = { t: string; x: number; y: number; w: number; h: number; s: number; font: string; ink: [string, string]; rot: number }; const cuts: Cut[] = []; let x = 0, y = 0; const lead = base * 1.62;
 		for (const para of body(H)) {
 			for (const word of barred(para.runs).split(/\s+/).filter(Boolean)) {
-				const w: Cut[] = []; let ww = 0; for (const ch of letters(word)) { const face = pick(r0, FACES), s = base * between(r0, 0.82, 1.2), t = r0() < 0.62 ? up(ch) : ch.toLowerCase(), ft = font(face, s, face === 'HM Headline' || face === 'HM News' || face === 'HM Black' || face === 'HM Cinzel' || face === 'HM Orbitron' ? 700 : 400); m.font = ft; const q = Math.max(s * 0.34, m.measureText(t).width) + s * 0.26; w.push({ t, x: ww, y: 0, w: q, h: s * 1.2, s, font: ft, ink: pick(r0, INKS), rot: between(r0, -0.11, 0.11) }); ww += q + between(r0, -1, 1.6); }
+				const w: Cut[] = []; let ww = 0; for (const ch of letters(word)) { const face = pick(r0, FACES), s = base * between(r0, 0.82, 1.2), t = r0() < 0.62 ? up(ch) : ch.toLowerCase(), ft = font(face, s, face === 'HM Headline' || face === 'HM News' || face === 'HM Black' || face === 'HM Cinzel' || face === 'HM Orbitron' ? 700 : 400); m.font = ft; const q = Math.max(s * 0.34, across(m, t)) + s * 0.26; w.push({ t, x: ww, y: 0, w: q, h: s * 1.2, s, font: ft, ink: pick(r0, INKS), rot: between(r0, -0.11, 0.11) }); ww += q + between(r0, -1, 1.6); }
 				if (x && x + ww > inner) { x = 0; y += lead; } let back = 0; for (const q of w) { if (q.x - back + q.w > inner) { back = q.x; y += lead; } cuts.push({ ...q, x: x + q.x - back, y: y + between(r0, -3, 3) }); } x += ww - back + base * 0.46;
 			} x = 0; y += lead * 1.32;
 		}
@@ -468,7 +468,7 @@ const datapad: Style = {
 	sample: { fields: { title: 'Cargo Manifest', from: 'Port Authority, Ring 4', status: 'FLAGGED', colour: 'orange' }, body: '- Water filters, 40 crates\n- Seed stock, 12 crates\n- Item 3: **||declared as furniture||**\n\nCustoms officer notes that the furniture is warm and asks that it be moved away from her desk.' },
 	make(H, m) {
 		const W = 540, pad = 38, col = tint(H, { cyan: '#4fe3f5', orange: '#ffa244', violet: '#b98bff', green: '#6df0a0', red: '#ff6b6b' }, 'cyan'), pale = mix(col, '#ffffff', 0.78);
-		const L = look(H, { family: 'HM Mono', size: 17.5, lead: 25, color: pale, bullet: '\u25b8', hFamily: 'HM Orbitron', hSize: 17, hColor: col, sigFamily: 'HM Mono', sigSize: 17, bar: rgba(col, 0.75) }), from = f(H, 'from'), st = up(f(H, 'status')), iw = H.pic ? 132 : 0, tag = fit(m, st, 'HM Orbitron', 170, 11, 4, 700), sw = st ? (m.font = font('HM Orbitron', tag, 700), m.measureText(st).width + 22) : 0;
+		const L = look(H, { family: 'HM Mono', size: 17.5, lead: 25, color: pale, bullet: '\u25b8', hFamily: 'HM Orbitron', hSize: 17, hColor: col, sigFamily: 'HM Mono', sigSize: 17, bar: rgba(col, 0.75) }), from = f(H, 'from'), st = up(f(H, 'status')), iw = H.pic ? 132 : 0, tag = fit(m, st, 'HM Orbitron', 170, 11, 4, 700), sw = st ? (m.font = font('HM Orbitron', tag, 700), across(m, st) + 22) : 0;
 		const T = rows(m, up(f(H, 'title', 'Message')), 'HM Orbitron', W - pad * 2 - sw - 14, 23, { floor: 0.65, weight: 700 }), F = rows(m, 'FROM: ' + from, 'HM Mono', W - pad * 2, 15, { floor: 0.85, lead: 1.2 }), e = T.extra;
 		const fl = flow(m, body(H), L, W - pad * 2 - (iw ? iw + 20 : 0), H.seed), top = (from ? 122 + F.extra : 98) + e, h = Math.max(300, top + Math.max(fl.h, iw * 1.2) + 78);
 		return { w: W + M * 2, h: h + M * 2, cuts: gaps({ top: M + top, f: fl }).filter((q) => q.y > M + top + iw * 1.2 + 8), paint: (c, k) => {

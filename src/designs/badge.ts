@@ -4,7 +4,7 @@ import { dots, keep } from '../keep';
 import { emblem, isFlat, mix, newCanvas, rgb, rgba, settle, shade, stamp } from '../paper';
 import { copyOf, field, hills, mask, ridge, soften, solid, type Field } from '../relief';
 import { between, hash, rng } from '../rng';
-import { flow, font, line, paintFlow, put, rows, type Ctx } from '../text';
+import { across, flow, font, line, paintFlow, put, rows, type Ctx } from '../text';
 
 type RGB = [number, number, number];
 const scaleOf = (c: Ctx) => { const T = c.getTransform(); return Math.hypot(T.a, T.b); };
@@ -241,7 +241,7 @@ export const badge: Style = {
 			if (sh) { const g = c.createLinearGradient(x, 0, x + W, 0); g.addColorStop(0, hot); g.addColorStop(1, mix(hot, '#000000', 0.12)); c.fillStyle = g; c.fillRect(x, y + sy, W, sh); const on = pale ? '#1d1d1b' : '#ffffff'; line(c, 'ACCESS', px, y + sy + 23, 'HM Sans', 11.5, rgba(on, 0.88), { weight: 700, track: 0.12 }); put(c, X, px + 74, y + sy + 19 + X.size * 0.36, on); }
 			paintFlow(c, fl, px, y + by, L);
 			// The bar code and the line that nobody reads.
-			const n = scan.reduce((a, b) => a + b, 0), u = Math.max(1, Math.floor(Math.min(owned ? 1.05 : 1.5, iw / n) * k)) / k, bw = Math.min(iw, n * Math.min(owned ? 1.05 : 1.5, iw / n)); let bx = Math.round(px * k) / k; c.fillStyle = '#14171b'; scan.forEach((v, i) => { if (i % 2 === 0) c.fillRect(bx, y + foot, v * u, 34); bx += v * u; }); { const T = up(code); c.font = font('HM Mono', 11); const tw = c.measureText(T).width + 11 * 0.12 * T.length; line(c, T, px, y + foot + 47, 'HM Mono', 11 * Math.min(1, iw / tw), '#2a2f36', { track: 0.12 }); }
+			const n = scan.reduce((a, b) => a + b, 0), u = Math.max(1, Math.floor(Math.min(owned ? 1.05 : 1.5, iw / n) * k)) / k, bw = Math.min(iw, n * Math.min(owned ? 1.05 : 1.5, iw / n)); let bx = Math.round(px * k) / k; c.fillStyle = '#14171b'; scan.forEach((v, i) => { if (i % 2 === 0) c.fillRect(bx, y + foot, v * u, 34); bx += v * u; }); { const T = up(code); c.font = font('HM Mono', 11); const tw = across(c, T) + 11 * 0.12 * T.length; line(c, T, px, y + foot + 47, 'HM Mono', 11 * Math.min(1, iw / tw), '#2a2f36', { track: 0.12 }); }
 			if (owned && iw - bw > 60) { const t = rows(m, `Property of ${from}`, 'HM Sans', iw - bw - 16, 10.5, { floor: 0.98, lead: 1.3 }); if (t.rows.length < 4) put(c, t, px + bw + 16, y + foot + 8, '#525962'); }
 			if (has(st)) { const S = rows(m, st, 'HM Gothic', iw - PW + 6, 42, { floor: 0.4, track: 0.06 }), gap = S.size * 1.36, half = (S.rows.length - 1) / 2; S.rows.forEach((t, i) => stamp(c, t, px + PW + (iw - PW) / 2 + 2 + (i - half) * gap * 0.2, pyy + 96 + (i - half) * gap, S.size, -0.2, '#c0211c', r)); }
 			c.restore();

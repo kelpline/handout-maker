@@ -6,7 +6,7 @@ import type { Cut } from '../pdf';
 import { keep } from '../keep';
 import { field, hills } from '../relief';
 import { between, pick, rng, type Rng } from '../rng';
-import { flow, font, letters, line, paintFlow, put, rows, type Ctx, type Flow, type Look } from '../text';
+import { across, flow, font, letters, line, paintFlow, put, rows, type Ctx, type Flow, type Look } from '../text';
 
 /* ---------- the words ---------- */
 
@@ -79,7 +79,7 @@ function statusBar(g: Ctx, w: number, y: number, battery: number, signal: string
 	let x = w - 31; const lv = Math.max(0, Math.min(1, battery / 100)), low = battery <= 20;
 	g.fillStyle = rgba(skin.text, 0.45); g.beginPath(); g.roundRect(x, y - 1.9, 1.8, 4.6, 0.9); g.fill(); x -= 24.4;
 	g.strokeStyle = rgba(skin.text, 0.5); g.lineWidth = 1.1; g.beginPath(); g.roundRect(x, y - 5, 23, 10.8, 3.4); g.stroke(); g.fillStyle = low ? '#f2473f' : skin.text; g.beginPath(); g.roundRect(x + 1.8, y - 3.2, Math.max(1.8, 19.4 * lv), 7.2, 1.9); g.fill();
-	const pc = `${Math.round(battery)}%`; g.font = font('HM Sans', 11.4, 400); const pw = g.measureText(pc).width; line(g, pc, x - 5 - pw, y + 4.4, 'HM Sans', 11.4, low ? skin.bad : skin.text); x -= pw + 5 + 20;
+	const pc = `${Math.round(battery)}%`; g.font = font('HM Sans', 11.4, 400); const pw = across(g, pc); line(g, pc, x - 5 - pw, y + 4.4, 'HM Sans', 11.4, low ? skin.bad : skin.text); x -= pw + 5 + 20;
 	const off = /^(no|none|0)/i.test(signal), bars = off ? 0 : /^(weak|low|1)/i.test(signal) ? 1 : 4;
 	g.lineCap = 'round'; for (let i = 0; i < 3; i++) { g.strokeStyle = rgba(skin.text, off || (bars < 2 && i > 0) ? 0.28 : 1); g.lineWidth = 1.7; g.beginPath(); g.arc(x + 7, y + 4.6, 2.6 + i * 3.4, -2.3, -0.84); g.stroke(); } g.fillStyle = rgba(skin.text, off ? 0.28 : 1); g.beginPath(); g.arc(x + 7, y + 4.3, 1.2, 0, 6.2832); g.fill();
 	x -= 21; for (let i = 0; i < 4; i++) { g.fillStyle = rgba(skin.text, i < bars ? 1 : 0.28); const bh = 3.6 + i * 2.3; g.beginPath(); g.roundRect(x + i * 4.3, y + 5.6 - bh, 2.9, bh, 0.9); g.fill(); }
@@ -269,7 +269,7 @@ export const phone: Style = {
 			// Where the next message is written.
 			const fh = foot - 40; g.fillStyle = keysUp ? skin.board : skin.back; g.fillRect(0, end, w, sh - end); if (keysUp) { g.fillStyle = skin.line; g.fillRect(0, end, w, 0.8); }
 			g.fillStyle = skin.field; g.beginPath(); g.roundRect(48, end + 9, w - 60, fh, 18); g.fill(); g.strokeStyle = skin.line; g.lineWidth = 0.9; g.stroke(); const caret = (at: number, Y: number) => { g.fillStyle = mix(sent, '#ffffff', 0.25); g.fillRect(at, Y - 13.5, 1.7, 18); };
-			if (D) { put(g, D, 65, end + 27 + D.size * 0.35, skin.text); g.font = font('HM Sans', D.size); caret(66.5 + g.measureText(D.rows[D.rows.length - 1]!).width, end + 27 + D.size * 0.35 + D.extra); } else { line(g, 'Message', keysUp ? 68 : 65, end + 32, 'HM Sans', 15, skin.dim); if (keysUp) caret(65, end + 32); }
+			if (D) { put(g, D, 65, end + 27 + D.size * 0.35, skin.text); g.font = font('HM Sans', D.size); caret(66.5 + across(g, D.rows[D.rows.length - 1]!), end + 27 + D.size * 0.35 + D.extra); } else { line(g, 'Message', keysUp ? 68 : 65, end + 32, 'HM Sans', 15, skin.dim); if (keysUp) caret(65, end + 32); }
 			g.strokeStyle = skin.dim; g.lineWidth = 1.9; const my = end + 9 + fh - 18; g.beginPath(); g.moveTo(17, my); g.lineTo(33, my); g.moveTo(25, my - 8); g.lineTo(25, my + 8); g.stroke();
 			if (D) { const mx = w - 30.5; g.fillStyle = sent; g.beginPath(); g.arc(mx, my, 13.4, 0, 6.2832); g.fill(); g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath(); g.moveTo(mx, my + 6); g.lineTo(mx, my - 5.6); g.moveTo(mx - 4.8, my - 1); g.lineTo(mx, my - 5.8); g.lineTo(mx + 4.8, my - 1); g.stroke(); }
 			else { const mx = w - 32; g.fillStyle = skin.dim; g.beginPath(); g.roundRect(mx - 3.1, my - 9.6, 6.2, 11.4, 3.1); g.fill(); g.lineWidth = 1.5; g.beginPath(); g.arc(mx, my - 1.4, 5.9, 0.25, 2.89); g.moveTo(mx, my + 4.6); g.lineTo(mx, my + 7.6); g.stroke(); }

@@ -1,5 +1,5 @@
 /** Paper, edges, folds, stains, wax and small ornaments, all drawn by code. */
-import { letters, type Ctx } from './text';
+import { across, letters, type Ctx } from './text';
 import { keep, printOf } from './keep';
 import { field, hills, mask, paperShape, ridge, shading, soften, solid, type Field, type Folds } from './relief';
 import { between, rng, type Rng } from './rng';
@@ -306,11 +306,11 @@ export function corner(c: Ctx, x: number, y: number, s: number, fx: number, fy: 
 /** An old rubber stamp, worn in places. */
 export function stamp(c: Ctx, text: string, x: number, y: number, size: number, rot: number, color: string, r: Rng, family = 'HM Gothic') {
 	const k = Math.min(4, c.getTransform().a), pad = size * 0.32;
-	c.save(); c.font = `400 ${size}px "${family}", Impact, sans-serif`; const tr = size * 0.06, ls = letters(text), w = ls.reduce((a, ch) => a + c.measureText(ch).width + tr, -tr), up = Math.max(0, c.measureText(text).actualBoundingBoxAscent - size * 0.76); c.restore();
+	c.save(); c.font = `400 ${size}px "${family}", Impact, sans-serif`; const tr = size * 0.06, ls = letters(text), w = ls.reduce((a, ch) => a + across(c, ch) + tr, -tr), up = Math.max(0, c.measureText(text).actualBoundingBoxAscent - size * 0.76); c.restore();
 	const W = w + pad * 2 + 8, H = size * 1.24 + 8 + up, t = newCanvas(W * k, H * k), g = t.getContext('2d')!;
 	g.scale(k, k); g.strokeStyle = color; g.fillStyle = color; g.lineWidth = size * 0.085; g.stroke(box(5, 5, W - 10, H - 10, size * 0.1));
 	g.lineWidth = size * 0.03; g.stroke(box(5 + size * 0.11, 5 + size * 0.11, W - 10 - size * 0.22, H - 10 - size * 0.22, size * 0.05));
-	g.font = `400 ${size}px "${family}", Impact, sans-serif`; let at = pad + 4; for (const ch of ls) { g.fillText(ch, at, (H + up) / 2 + size * 0.36); at += g.measureText(ch).width + tr; }
+	g.font = `400 ${size}px "${family}", Impact, sans-serif`; let at = pad + 4; for (const ch of ls) { g.fillText(ch, at, (H + up) / 2 + size * 0.36); at += across(g, ch) + tr; }
 	g.globalCompositeOperation = 'destination-out'; g.imageSmoothingEnabled = true;
 	g.drawImage(cloud(r, Math.max(4, Math.round(W / 20)), Math.max(3, Math.round(H / 20)), '#000000', 0.75, 0.35), 0, 0, W, H); g.drawImage(cloud(r, Math.round(W / 2), Math.round(H / 2), '#000000', 0.85, 0.35), 0, 0, W, H);
 	c.save(); c.translate(x, y); c.rotate(rot); c.globalAlpha = 0.86; c.globalCompositeOperation = 'multiply'; c.drawImage(t, -W / 2, -H / 2, W, H); c.restore();

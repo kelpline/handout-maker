@@ -4,7 +4,7 @@ import { keep } from '../keep';
 import { emblem, engraved, flourish, newCanvas, rgb, settle, shade, type Pic } from '../paper';
 import { field, hills, mask, type Field } from '../relief';
 import { between, rng, type Rng } from '../rng';
-import { flow, paintFlow, put, rows, type Ctx, type Flow, type Look, type Rows } from '../text';
+import { across, flow, font, paintFlow, put, rows, type Ctx, type Flow, type Look, type Rows } from '../text';
 import { scaleOf } from '../things';
 
 /* ---------- light ---------- */
@@ -275,7 +275,7 @@ export const plaque: Style = {
 		const metal = own(METALS, f(H, 'metal', 'brass'), 'brass'), age = own({ worn: 0.6, new: 0.12, old: 1, green: 0.9 }, f(H, 'age', 'worn'), 'worn'), green = /^green$/i.test(f(H, 'age').trim()), raised = /^raise/i.test(f(H, 'letters')), z = zoom(H), bs = body(H), sole = !f(H, 'title') && !f(H, 'caption') && !f(H, 'date'), count = bs.reduce((q, b) => q + b.runs.reduce((v, u) => v + u.t.length, 0), 0), big = !sole ? 1 : count <= 26 ? 1.9 : count <= 60 ? 1.5 : count <= 120 ? 1.2 : 1, name = has(f(H, 'emblem')) ? f(H, 'emblem') : '';
 		let shape = own<Shape>({ straight: 'straight', cut: 'cut', round: 'round', scooped: 'scooped', oval: 'oval' }, f(H, 'shape', 'straight'), 'straight');
 		const usual = metal === METALS.iron ? 'bolts' : 'screws', fixed = f(H, 'screws', usual), fix = has(fixed) ? own<Plate['fix']>({ screws: 'screws', bolts: 'bolts', studs: 'studs' }, fixed, usual) : 'no';
-		const wideOf = (R: Rows) => { m.font = `${R.weight} ${R.size}px "${R.family}"`; return R.rows.map((t, i) => [R.size * 0.36 + i * R.lead, (m.measureText(t).width + Math.max(0, t.length - 1) * R.track * R.size) / 2] as const); };
+		const wideOf = (R: Rows) => { m.font = font(R.family, R.size, R.weight); return R.rows.map((t, i) => [R.size * 0.36 + i * R.lead, (across(m, t) + Math.max(0, t.length - 1) * R.track * R.size) / 2] as const); };
 		const L0 = look(H, { family: big > 1.4 ? 'HM Cinzel' : 'HM Crimson', size: 20 * big, lead: 28 * big, color: RED, weight: 700, align: 'center', hAlign: 'center', sigAlign: 'center', sigFamily: 'HM Hand Formal', sigSize: 25, hFamily: 'HM Cinzel', hSize: 25, para: 13, hi: '#700000', bar: RED });
 		const plan = (tw: number, s: number): { parts: Part[]; h: number; head: number } => {
 			const parts: Part[] = []; let head = 1; const L: Look = { ...L0, size: L0.size * s, lead: L0.lead! * s, para: L0.para! * s, hSize: L0.hSize! * s, sigSize: L0.sigSize! * s }, add = (t: string, gap: number, family: string, max: number, o: Parameters<typeof rows>[5]) => { if (!t) return; const R = rows(m, t, family, tw, max * z, o); if (max > 40) head = R.size / (max * z); parts.push({ h: R.size * 0.72 + R.extra, gap: gap + (parts[parts.length - 1]?.pic ? 9 : 0), half: wideOf(R), draw: (g, y) => put(g, R, 0, y + R.size * 0.72, RED, { align: 'center' }) }); };

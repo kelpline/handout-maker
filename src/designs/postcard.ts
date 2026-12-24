@@ -5,7 +5,7 @@ import { emblem, EMBLEMS, isFlat, mix, newCanvas, path, rgb, rgba, shade, type P
 import { inline } from '../parse';
 import { field, hills, mask, ridge, shading, soften, solid } from '../relief';
 import { between, hash, rng, type Rng } from '../rng';
-import { fit, flow, font, letters, line, paintItem, put, rows, type Ctx, type Flow, type Look, type Rows } from '../text';
+import { across, fit, flow, font, letters, line, paintItem, put, rows, type Ctx, type Flow, type Look, type Rows } from '../text';
 import { scaleOf } from '../things';
 
 type Tone = readonly [number, number, number];
@@ -321,7 +321,7 @@ function engraved(p: Path2D, q: number, color: string, mark: string, says: Label
 const MARK = 41;
 /** Letters that run round the ring of a postmark, smaller when there are many. */
 function around(m: Ctx, place: string, R: number) {
-	const mid = R - 11, chars = letters(up(place)); let size = 11.5; const wide = () => { m.font = font('HM Gothic', size); return chars.reduce((a, ch) => a + m.measureText(ch).width + size * 0.13, 0) / mid; }; while (wide() > 5.1 && size > 4) size *= 0.96;
+	const mid = R - 11, chars = letters(up(place)); let size = 11.5; const wide = () => { m.font = font('HM Gothic', size); return chars.reduce((a, ch) => a + across(m, ch) + size * 0.13, 0) / mid; }; while (wide() > 5.1 && size > 4) size *= 0.96;
 	const all = wide(), squeeze = Math.min(1, 5.5 / all); return { mid, chars, size, squeeze, arc: all * squeeze };
 }
 const day = (m: Ctx, date: string, R: number) => pack(m, up(date), 'HM Gothic', (R - 14.5) * 1.62, (R - 14.5) * 1.4, 19, { lead: 1.08 });
@@ -330,7 +330,7 @@ function cancel(g: Ctx, R: number, ring: ReturnType<typeof around>, date: Packed
 	g.strokeStyle = g.fillStyle = color; g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, R, 0, 6.29); g.stroke(); const inn = R - 14.5; g.lineWidth = 0.9; g.beginPath(); g.arc(0, 0, inn, 0, 6.29); g.stroke();
 	// The place runs round the ring, smaller when it is long.
 	const { mid, chars, size, squeeze, arc } = ring; let at = -Math.PI / 2 - arc / 2; const half = Math.PI / 2 + at; g.font = font('HM Gothic', size); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-	for (const ch of chars) { const a = ((g.measureText(ch).width + size * 0.13) / mid) * squeeze; at += a / 2; g.save(); g.rotate(at + Math.PI / 2); g.translate(0, -mid); g.scale(squeeze, 1); g.fillText(ch, 0, (11.5 - size) * -0.35); g.restore(); at += a / 2; }
+	for (const ch of chars) { const a = ((across(g, ch) + size * 0.13) / mid) * squeeze; at += a / 2; g.save(); g.rotate(at + Math.PI / 2); g.translate(0, -mid); g.scale(squeeze, 1); g.fillText(ch, 0, (11.5 - size) * -0.35); g.restore(); at += a / 2; }
 	if (half > -2.2) for (const a of half > -1.45 ? [-0.52, 0, 0.52] : [0]) { g.save(); g.rotate(a); emblem(g, 'star', 0, R - 7.2, 3.1, color); g.restore(); }
 	if (date) press(g, date, 0, 0, color); else emblem(g, 'crown', 0, 0, inn * 0.55, color);
 	g.lineWidth = 1.55; g.lineCap = 'round'; for (let i = -2; i <= 2; i++) { const x0 = Math.sqrt(R * R - (i * 11) ** 2) + 5 + between(r, 0, 2.5); g.beginPath(); for (let x = x0; x < long; x += 2) { const y = i * 11 + Math.sin((x / 36) * 6.283) * 2.9; if (x === x0) g.moveTo(x, y); else g.lineTo(x, y); } g.stroke(); }
@@ -395,7 +395,7 @@ function build(H: Handout, m: Ctx) {
 			});
 			inked(c, W, h, seed + ':pen', inkOf, (g) => {
 				write(g, fl, LEFT, top, L, r);
-				lines.forEach(({ t, size }, i) => { g.font = font(hd.family, size); const w = g.measureText(t).width, x = RIGHT + 4 + Math.max(0, Math.min(i * 10, COL - 8 - w)), y = rules(i + 1); g.save(); g.translate(x, y); g.rotate(between(r, -0.012, 0.002)); line(g, t, 0, 0, hd.family, size, color); g.restore(); });
+				lines.forEach(({ t, size }, i) => { g.font = font(hd.family, size); const w = across(g, t), x = RIGHT + 4 + Math.max(0, Math.min(i * 10, COL - 8 - w)), y = rules(i + 1); g.save(); g.translate(x, y); g.rotate(between(r, -0.012, 0.002)); line(g, t, 0, 0, hd.family, size, color); g.restore(); });
 				if (over) { const y = overAt - 5; g.strokeStyle = color; g.lineWidth = 1; g.lineCap = 'round'; g.beginPath(); g.moveTo(RIGHT, y + 1); g.bezierCurveTo(RIGHT + COL * 0.3, y - 2.4, RIGHT + COL * 0.7, y + 2, RIGHT + COL, y - 1.4); g.stroke(); write(g, over, RIGHT, overAt, L, r); }
 			});
 		});

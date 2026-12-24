@@ -6,7 +6,7 @@ import { plain, type Run } from '../parse';
 import type { Cut } from '../pdf';
 import { field, hills, mask, ridge, shading, soften, solid, type Field } from '../relief';
 import { between, rng, type Rng } from '../rng';
-import { flow, font, letters, line, paintFlow, put, rows, type Ctx, type Flow, type Look, type Rows } from '../text';
+import { across, flow, font, letters, line, paintFlow, put, rows, type Ctx, type Flow, type Look, type Rows } from '../text';
 import { photo as print, scaleOf, wire } from '../things';
 
 /** The board, the sheet on it, and the clip: how far the lever stands over the top, half the width of the jaw, and where it bites. */
@@ -250,7 +250,7 @@ function sitter(w: number, h: number, no: string): HTMLCanvasElement {
 	for (let i = 0; i < 40; i++) at(G, 37 + i * 0.6, y0 + 82 + Math.sin((i / 39) * 3.1416) * 5.4, 1, 1, 1); // the hem at the neck
 	const neck = mask(Q, hh, q, (g) => { g.beginPath(); g.moveTo(39.5, y0 + 70); g.quadraticCurveTo(39, y0 + 78, 34, y0 + 86); g.lineTo(64, y0 + 86); g.quadraticCurveTo(59, y0 + 78, 58.5, y0 + 70); g.quadraticCurveTo(49, y0 + 58, 39.5, y0 + 70); g.closePath(); g.fill(); }), NF = soften(copy(neck), 5); for (let i = 0; i < NF.a.length; i++) NF.a[i] = root(NF.a[i]!) * 9;
 	at(NF, 43, y0 + 76, 2, 9, 1.2); at(NF, 55, y0 + 76, 2, 9, 1.2); lay(s, solid(NF, neck, (_, x, y) => { const l = 150 * clamp(0.62 + (y - y0 - 68) / 26 - (x - 49) / 60, 0.45, 1); return [l, l, l]; }, { shine: 0.03, fill: 0.3 }), 0, 0, w, h); lay(s, solid(G, see, '#c2c2c2', { shine: 0.03, fill: 0.3, hollow: 0.05, hollowR: 5 }), 0, 0, w, h);
-	if (no) { s.save(); s.scale(q, q); s.translate(49, y0 + 107); s.rotate(0.025); s.strokeStyle = '#3a3a3a'; s.lineWidth = 0.6; s.beginPath(); s.moveTo(-18, -7); s.lineTo(-12, -24); s.moveTo(18, -7); s.lineTo(12, -24); s.stroke(); const b = box(-23, -8, 46, 16, 1); shade(s, b, 3); s.fillStyle = '#2b2b2b'; s.fill(b); s.lineWidth = 1; s.strokeStyle = '#8d8d8d'; s.stroke(b); s.font = font('HM Marker', 100); line(s, no, 0, 4.2, 'HM Marker', Math.min(12, 3900 / s.measureText(no).width), '#e4e4e4', { align: 'center' }); s.restore(); }
+	if (no) { s.save(); s.scale(q, q); s.translate(49, y0 + 107); s.rotate(0.025); s.strokeStyle = '#3a3a3a'; s.lineWidth = 0.6; s.beginPath(); s.moveTo(-18, -7); s.lineTo(-12, -24); s.moveTo(18, -7); s.lineTo(12, -24); s.stroke(); const b = box(-23, -8, 46, 16, 1); shade(s, b, 3); s.fillStyle = '#2b2b2b'; s.fill(b); s.lineWidth = 1; s.strokeStyle = '#8d8d8d'; s.stroke(b); s.font = font('HM Marker', 100); line(s, no, 0, 4.2, 'HM Marker', Math.min(12, 3900 / across(s, no)), '#e4e4e4', { align: 'center' }); s.restore(); }
 	// The head: short-haired, with deep sockets.
 	const F = field(Q, hh, q), skull = (g: Ctx) => { g.beginPath(); g.moveTo(cx, cy - 27); g.bezierCurveTo(cx + 15, cy - 27, cx + 19.5, cy - 15, cx + 18, cy - 1); g.bezierCurveTo(cx + 17.4, cy + 12, cx + 10.5, cy + 25, cx, cy + 26); g.bezierCurveTo(cx - 10.5, cy + 25, cx - 17.4, cy + 12, cx - 18, cy - 1); g.bezierCurveTo(cx - 19.5, cy - 15, cx - 15, cy - 27, cx, cy - 27); g.closePath(); g.fill(); for (const e of [-1, 1]) { g.beginPath(); g.ellipse(cx + e * 18.4, cy + 2.5, 2.4, 5.2, e * 0.15, 0, 6.29); g.fill(); } }, hs = mask(Q, hh, q, skull), round = soften(copy(hs), 6.5);
 	for (let i = 0; i < F.a.length; i++) F.a[i] = root(round.a[i]! * 1.25 - 0.25) * 19;
@@ -292,7 +292,7 @@ function tape(c: Ctx, x: number, y: number, t: string, size: number, color: stri
 /** `rows`, but the short words round a very long one share their lines instead of having one each. */
 function lines(m: Ctx, t: string, family: string, width: number, max: number, o: Parameters<typeof rows>[5] = {}): Rows {
 	const R = rows(m, t, family, width, max, o), out: string[] = []; if (R.rows.length < 3) return R;
-	for (const q of R.rows) { const a = out[out.length - 1], b = `${a} ${q}`; m.font = font(family, R.size, R.weight, R.italic); if (a !== undefined && m.measureText(b).width + b.length * R.track * R.size <= width) out[out.length - 1] = b; else out.push(q); }
+	for (const q of R.rows) { const a = out[out.length - 1], b = `${a} ${q}`; m.font = font(family, R.size, R.weight, R.italic); if (a !== undefined && across(m, b) + b.length * R.track * R.size <= width) out[out.length - 1] = b; else out.push(q); }
 	return { ...R, rows: out, extra: R.lead * (out.length - 1) };
 }
 
@@ -350,7 +350,7 @@ export const record: Style = {
 			const L0 = look(H, typed ? { family: 'HM Type', size: 16, lead: 26, color: '#23211f', wobble: 0.45 } : { family: hd.family, size: hd.size, lead: hd.lead, color: pen, wobble: 1 }), fit1 = (L: Look): Look => ({ ...L, size: L.size * s, lead: Math.max(sm * 1.9, L.lead! * s), sigFamily: runes ? 'HM Runic' : typed ? 'HM Type' : 'HM Sign', sigSize: L.size * s * (typed || runes ? 1 : 1.35) }), L = fit1(L0), V: Look = { ...L, lead: Math.max(L.size * 1.12, L0.lead! * s * 0.86) }, lead = L.lead!, pen0: Look = { ...V, family: typed ? 'HM Type' : hd.family }, printed: Look = look(H, { family: 'HM Sans', size: 13.5, lead: 17, color: I });
 			const draw: Draw[] = [], cuts: Cut[] = [], X = PX + PAD; let y = BITE + 20; const stroke = (c: Ctx, w: number) => { c.strokeStyle = I; c.lineWidth = w; };
 			// The heading.
-			const N0 = num ? lines(m, num, 'HM Type', slim * 0.36, 21, { floor: 0.62 }) : null, nw = N0 ? (m.font = font('HM Type', N0.size), Math.max(...N0.rows.map((t) => m.measureText(t).width))) + 34 : 0, ew = mark ? 58 : 0, room0 = slim - ew - (nw ? nw + 14 : 0), A = from ? lines(m, from, 'HM News', slim - ew, 16, { floor: 0.8, weight: 700, track: 0.02, lead: 1.2 }) : null, T = lines(m, title, 'HM Gothic', room0, 36, { floor: 0.62, track: 0.045, lead: 1.08 }), ha = A ? A.size * 0.9 + A.extra + 11 : 0, ht = T.size * 0.82 + T.extra, hh = Math.max(ha + ht, mark ? 46 : 0, ha + T.size * 0.82 + (N0 ? N0.extra : 0)), free = !first.length && !/^(cells|ticks)$/.test(list[0]?.k ?? ''), y1 = free ? Math.max(y, clear - hh - 22) : y, low = y1 + ha + (N0?.extra ? 0 : (hh - ha - ht) / 2) + T.size * 0.82;
+			const N0 = num ? lines(m, num, 'HM Type', slim * 0.36, 21, { floor: 0.62 }) : null, nw = N0 ? (m.font = font('HM Type', N0.size), Math.max(...N0.rows.map((t) => across(m, t)))) + 34 : 0, ew = mark ? 58 : 0, room0 = slim - ew - (nw ? nw + 14 : 0), A = from ? lines(m, from, 'HM News', slim - ew, 16, { floor: 0.8, weight: 700, track: 0.02, lead: 1.2 }) : null, T = lines(m, title, 'HM Gothic', room0, 36, { floor: 0.62, track: 0.045, lead: 1.08 }), ha = A ? A.size * 0.9 + A.extra + 11 : 0, ht = T.size * 0.82 + T.extra, hh = Math.max(ha + ht, mark ? 46 : 0, ha + T.size * 0.82 + (N0 ? N0.extra : 0)), free = !first.length && !/^(cells|ticks)$/.test(list[0]?.k ?? ''), y1 = free ? Math.max(y, clear - hh - 22) : y, low = y1 + ha + (N0?.extra ? 0 : (hh - ha - ht) / 2) + T.size * 0.82;
 			draw.push((c) => {
 				if (mark) emblem(c, mark, X + 23, y1 + hh / 2, 22, I, 'HM News');
 				if (A) put(c, A, X + ew, y1 + A.size * 0.74, I); put(c, T, X + ew, low, I);
@@ -360,7 +360,7 @@ export const record: Style = {
 			y = y1 + hh + 22;
 			/** Boxes with a printed label, as many to a row as there is room for. */
 			const cells = (all: { a: string; v: Run[]; own: boolean }[]) => {
-				const made = all.map((q) => { const V1 = /[\u16a0-\u16ff]/.test(plain(q.v)) ? V : pen0, fam = q.own ? 'HM Sans' : printed.family; m.font = font(fam, sm); const lw = m.measureText(q.a).width; m.font = font(V1.family, V1.size); const vw = m.measureText(plain(q.v)).width * 1.04 + (plain(q.v).split(' ').length - 1) * V.size * 0.2; return { ...q, V1, fam, need: Math.max(lw, vw) + 19 }; });
+				const made = all.map((q) => { const V1 = /[\u16a0-\u16ff]/.test(plain(q.v)) ? V : pen0, fam = q.own ? 'HM Sans' : printed.family; m.font = font(fam, sm); const lw = across(m, q.a); m.font = font(V1.family, V1.size); const vw = across(m, plain(q.v)) * 1.04 + (plain(q.v).split(' ').length - 1) * V.size * 0.2; return { ...q, V1, fam, need: Math.max(lw, vw) + 19 }; });
 				for (let i = 0; i < made.length;) {
 					const wide = y < clear ? slim : IN, row: typeof made = []; let sum = 0;
 					while (i + row.length < made.length && row.length < 4) { const q = made[i + row.length]!, n = Math.max(94, Math.min(wide, q.need)); if (row.length && sum + n > wide) break; sum += n; row.push(q); }
@@ -373,7 +373,7 @@ export const record: Style = {
 				}
 			};
 			const ticks = (all: { on: boolean; t: string }[]) => {
-				const run = all.map((q) => words(H, q.t)), b = printed.size; m.font = font(printed.family, b); const most = Math.max(...run.map((q) => m.measureText(plain(q)).width)) + b * 2.7, wide = y < clear ? slim : IN, n = Math.max(1, Math.min(all.length, 4, Math.floor((wide - 8) / most))), w = (wide - 8) / n, F = run.map((q) => flow(m, [{ k: 'p', runs: q }], printed, w - b * 2.1, H.seed)), top = y; let at = 7; const spots: Pt[] = [];
+				const run = all.map((q) => words(H, q.t)), b = printed.size; m.font = font(printed.family, b); const most = Math.max(...run.map((q) => across(m, plain(q)))) + b * 2.7, wide = y < clear ? slim : IN, n = Math.max(1, Math.min(all.length, 4, Math.floor((wide - 8) / most))), w = (wide - 8) / n, F = run.map((q) => flow(m, [{ k: 'p', runs: q }], printed, w - b * 2.1, H.seed)), top = y; let at = 7; const spots: Pt[] = [];
 				for (let i = 0; i < all.length; i += n) { const h = Math.max(...F.slice(i, i + n).map((q) => q.h), b * 1.5); for (let j = i; j < Math.min(all.length, i + n); j++) spots.push([X + 10 + (j - i) * w, top + at]); at += h + 6; }
 				const h = at + 1;
 				draw.push((c) => {
