@@ -1,0 +1,30 @@
+name: Release
+on:
+  push:
+    tags: ['*']
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: echo "V=$(node -p "require('./manifest.json').version")" >> "$GITHUB_ENV"
+      - if: github.ref_type == 'tag'
+        run: test "$V" = "$GITHUB_REF_NAME"
+      - run: node -e "if (require('./versions.json')[process.env.V] !== require('./manifest.json').minAppVersion) process.exit(1)"
+      - run: npm ci && npm run typecheck && npm run lint && npm test && npm run build
+      # In a private copy the run stops here: it checks, and releases nothing.
+      - if: ${{ !github.event.repository.private }}
+        uses: actions/attest@v4
+        with: { subject-path: 'main.js, manifest.json, styles.css' }
+      - if: ${{ !github.event.repository.private }}
+        run: |
+          awk '/^# /{n++} n==1 && !/^# /' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$V" main.js manifest.json styles.css --target "$GITHUB_SHA" --title "$V" --notes-file "$RUNNER_TEMP/notes.md"
+        env: { GH_TOKEN: '${{ github.token }}' }

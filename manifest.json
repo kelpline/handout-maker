@@ -1,0 +1,10 @@
+{
+	"id": "handout-maker",
+	"name": "Handout Maker",
+	"version": "1.0.0",
+	"minAppVersion": "1.13.0",
+	"description": "Turn notes into player handouts for D&D and other TTRPGs: letters, wanted posters, treasure maps, newspapers, potions, phone messages, item cards. Print them at real size or show them on a second screen.",
+	"author": "Kelpline",
+	"authorUrl": "https://github.com/kelpline",
+	"isDesktopOnly": false
+}

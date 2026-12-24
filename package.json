@@ -1,0 +1,23 @@
+{
+  "name": "handout-maker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Obsidian plugin: turn notes into letters, wanted posters, treasure maps, newspapers and other props for tabletop games.",
+  "license": "MIT",
+  "scripts": {
+    "build": "node esbuild.config.mjs production",
+    "dev": "node esbuild.config.mjs",
+    "test": "node esbuild.test.mjs && node --test \".test-out/*.mjs\"",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-obsidianmd": "^0.6.0",
+    "obsidian": "^1.16.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}

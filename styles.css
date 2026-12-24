@@ -1,0 +1,43 @@
+.handout-maker { text-align: center; }
+.handout-maker-picture { display: block; margin: 0 auto; width: var(--handout-maker-width); max-width: 100%; height: auto; }
+.cm-editor .handout-maker-picture { cursor: text; }
+.handout-maker-wait { background: var(--background-secondary); border-radius: var(--radius-m); }
+.handout-maker-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--size-4-1); margin: var(--size-2-1) 0 var(--size-4-2); }
+button.handout-maker-button { display: inline-flex; align-items: center; gap: var(--size-4-1); height: auto; padding: var(--size-4-1) var(--size-4-2); font-size: var(--font-ui-smaller); color: var(--text-muted); background: transparent; box-shadow: none; }
+button.handout-maker-button.handout-maker-edit { display: none; }
+.cm-editor button.handout-maker-button.handout-maker-edit { display: inline-flex; }
+.cm-editor .internal-embed button.handout-maker-button.handout-maker-edit, .internal-embed .handout-maker-odd { display: none; }
+button.handout-maker-button:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
+.handout-maker-button span { display: inline-flex; }
+.is-mobile button.handout-maker-button { padding: var(--size-4-2) var(--size-4-3); }
+.handout-maker-badge { padding: 0 var(--size-4-2); border-radius: var(--radius-l); background: var(--interactive-accent); color: var(--text-on-accent); font-size: var(--font-ui-smaller); line-height: 1.6; white-space: nowrap; }
+.handout-maker-note { padding: var(--size-4-2); color: var(--text-muted); font-size: var(--font-ui-small); }
+.handout-maker-wrong { color: var(--text-error); }
+.modal.handout-maker-gallery { width: min(1040px, 94vw); max-width: 94vw; }
+.handout-maker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: var(--size-4-3); padding: var(--size-4-1); }
+button.handout-maker-tile { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: var(--size-4-1); height: auto; padding: var(--size-4-2); white-space: normal; text-align: start; background: var(--background-secondary); box-shadow: none; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); }
+button.handout-maker-tile:hover, button.handout-maker-tile:focus-visible { border-color: var(--interactive-accent); background: var(--background-secondary-alt); }
+.handout-maker-tile-picture { display: flex; align-items: center; justify-content: center; height: 175px; }
+.handout-maker-thumb { max-width: 100%; max-height: 100%; }
+.handout-maker-tile-name { display: flex; justify-content: space-between; align-items: center; font-weight: var(--font-semibold); }
+.handout-maker-tile-about { color: var(--text-muted); font-size: var(--font-ui-smaller); line-height: var(--line-height-tight); }
+.is-phone .handout-maker-grid { grid-template-columns: 1fr 1fr; gap: var(--size-4-2); padding: var(--size-4-1) 0; }
+.is-phone .handout-maker-tile-picture { height: 125px; }
+.is-phone .handout-maker-tile-about { display: none; }
+.modal.handout-maker-pro { width: min(720px, 94vw); }
+.handout-maker-pro .handout-maker-note { padding-inline: 0; }
+.handout-maker-pro .setting-item { flex-wrap: wrap; }
+.handout-maker-pro .setting-item-info { flex: 1 1 200px; }
+.handout-maker-pro .setting-item-control { min-width: 0; }
+.handout-maker-pro .setting-item-control input { flex: 1 1 140px; min-width: 0; }
+.handout-maker-pro-row { display: flex; flex-wrap: wrap; gap: var(--size-4-4); align-items: center; margin-bottom: var(--size-4-3); }
+.handout-maker-pro-picture { flex: 1 1 220px; height: 320px; display: flex; align-items: center; justify-content: center; }
+.handout-maker-pro-side { flex: 1 1 260px; }
+.is-phone .handout-maker-pro-picture { height: 220px; }
+.handout-maker-stage { display: flex; align-items: center; justify-content: center; padding: 0; overflow: hidden; }
+.workspace-leaf-content[data-type='handout-maker-players'] .view-content.handout-maker-stage { padding: 0; overflow: hidden; background: #14110e; }
+.handout-maker-stage-picture { max-width: 96%; max-height: 96%; }
+.handout-maker-stage-empty { color: #8b8072; }
+@media print { .handout-maker-bar, .handout-maker-odd { display: none; } }
+.workspace-leaf-content[data-type='handout-maker-players'] .view-header { display: none; }
+.canvas-node .cm-editor button.handout-maker-button.handout-maker-edit { display: none; }
